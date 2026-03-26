@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gelişmiş Not Sistemi</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- GENEL AYARLAR --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f7f6; 
+            color: #333;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; 
+        }
+
+        /* --- ÜST MENÜ (HEADER) --- */
+        .header {
+            display: flex;
+            justify-content: space-between; 
+            align-items: center;
+            background-color: #ffffff;
+            padding: 15px 30px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06); 
+            margin: 20px auto; 
+            width: calc(100% - 40px);
+            max-width: 1400px; 
+            border-radius: 20px; 
+            position: sticky;
+            top: 20px; 
+            z-index: 100; 
+            flex-shrink: 0;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer; 
+            transition: transform 0.2s ease;
+        }
+
+        .logo-container:hover {
+            transform: scale(1.02);
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background-color: #007bff; 
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            box-shadow: 0 4px 10px rgba(0, 123, 255, 0.2);
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .menu-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            color: #555;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: color 0.2s ease, transform 0.2s ease;
+            padding: 5px 10px;
+        }
+
+        .menu-btn:hover {
+            color: #007bff;
+            transform: scale(1.05);
+        }
+
+        .menu-text {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        /* --- ANA İÇERİK ALANI --- */
+        .main-content {
+            width: calc(100% - 40px);
+            max-width: 1400px;
+            margin: 0 auto; 
+            flex: 1; 
+            display: flex;
+            justify-content: space-between; 
+            align-items: stretch; 
+            padding-bottom: 30px; 
+            gap: 20px; 
+            /* DÜZELTME: Flex yapısının ekran sınırını aşıp aşağı uzamasını kesin olarak engeller */
+            min-height: 0; 
+        }
+
+        .widget-box {
+            background-color: #ffffff;
+            border-radius: 20px; 
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06); 
+            display: flex;
+            flex-direction: column;
+            padding: 25px; 
+        }
+
+        .widget-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f4f8; 
+            flex-shrink: 0; 
+        }
+
+        .widget-icon {
+            color: #007bff;
+            font-size: 18px;
+            background-color: #e6f2ff;
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .widget-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: #333;
+        }
+
+        .main-area { 
+            width: 70%; 
+            /* İleride içerik dolunca sayfa bozulmasın, kendi içinde kaysın diye eklendi */
+            overflow-y: auto; 
+        }
+        
+        .sidebar-area { 
+            width: 30%; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 20px; 
+            /* DÜZELTME: Sağ panelin ekran boyutuna göre sıkışmasını sağlar */
+            min-height: 0; 
+            overflow-y: auto;
+        }
+
+        .sidebar-widget { 
+            flex: 1; 
+            /* Küçük ekranlarda gereksiz uzamayı önlemek için 120px'ten 80px'e çekildi */
+            min-height: 80px; 
+            padding: 20px; 
+        }
+
+        .placeholder-text {
+            color: #aaa;
+            font-size: 14px;
+            font-weight: 600;
+            border: 2px dashed #f0f0f0;
+            padding: 40px 20px;
+            border-radius: 12px;
+            width: 100%;
+            text-align: center;
+            margin-top: 10px;
+            flex: 1; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- SAĞ ALT "EKLE" BUTONU --- */
+        .add-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 40px;
+            padding: 15px 25px;
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.4);
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 1000;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            background-color: #0056b3;
+        }
+
+        /* =========================================
+           YENİ EKLENEN KISIM: AÇILIR BALONCUK (MODAL)
+           ========================================= */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px); 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: #ffffff;
+            width: 500px;
+            max-width: 90%;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            transform: translateY(-20px) scale(0.95);
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0) scale(1);
+        }
+
+        /* Modal Üst Kısım (Sekmeler ve Kapatma Butonu) */
+        .modal-header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 25px;
+        }
+
+        .tab-container {
+            display: flex;
+            background-color: #f0f4f8;
+            padding: 6px;
+            border-radius: 12px;
+            gap: 5px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            color: #007bff;
+        }
+
+        .tab-btn.active {
+            background: #ffffff;
+            color: #007bff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .tab-btn.icon-tab {
+            padding: 10px 14px;
+            font-size: 16px;
+        }
+
+        .close-modal-btn {
+            background: transparent;
+            border: none;
+            font-size: 24px;
+            color: #aaa;
+            cursor: pointer;
+            transition: color 0.2s ease;
+            padding: 0 5px;
+        }
+
+        .close-modal-btn:hover {
+            color: #ff4757;
+        }
+
+        /* Form Elemanları */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-form-title {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 700;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .form-label span.required {
+            color: #ff4757;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e6ed;
+            border-radius: 10px;
+            font-size: 15px;
+            color: #333;
+            outline: none;
+            transition: border-color 0.2s ease;
+            background-color: #fafbfc;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            border-color: #007bff;
+            background-color: #ffffff;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 14px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .save-btn:hover {
+            background-color: #0056b3;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo-container">
+            <div class="logo-icon">
+                <i class="fa-solid fa-pen-nib"></i>
+            </div>
+            <h1 class="logo-text">NotSistemi</h1>
+        </div>
+
+        <button class="menu-btn" id="menuBtn">
+            <span class="menu-text">Menü</span>
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </header>
+
+    <main class="main-content">
+        <div class="widget-box main-area">
+            <div class="widget-header">
+                <i class="fa-solid fa-layer-group widget-icon"></i>
+                <h2 class="widget-title">Ana Çalışma Alanı</h2>
+            </div>
+            <div class="placeholder-text">Oluşturacağın kısımlar ve notlar burada sergilenecek...</div>
+        </div>
+
+        <div class="sidebar-area">
+            <div class="widget-box sidebar-widget">
+                <div class="widget-header">
+                    <i class="fa-solid fa-sitemap widget-icon"></i>
+                    <h2 class="widget-title">Not Ağacı</h2>
+                </div>
+                <div class="placeholder-text">Not klasörleri...</div>
+            </div>
+            <div class="widget-box sidebar-widget">
+                <div class="widget-header">
+                    <i class="fa-solid fa-list-ul widget-icon"></i>
+                    <h2 class="widget-title">2. seçenek</h2>
+                </div>
+                <div class="placeholder-text">İçerik bekleniyor...</div>
+            </div>
+            <div class="widget-box sidebar-widget">
+                <div class="widget-header">
+                    <i class="fa-solid fa-gear widget-icon"></i>
+                    <h2 class="widget-title">3. seçenek</h2>
+                </div>
+                <div class="placeholder-text">İçerik bekleniyor...</div>
+            </div>
+        </div>
+    </main>
+
+    <button class="add-btn" id="addBtn">
+        <i class="fa-solid fa-plus"></i> Ekle
+    </button>
+
+    <div class="modal-overlay" id="addModal">
+        <div class="modal-content">
+            
+            <div class="modal-header-top">
+                <div class="tab-container">
+                    <button class="tab-btn active" data-target="titleSection" id="tabTitle">Başlık Ekle</button>
+                    <button class="tab-btn" data-target="noteSection" id="tabNote">Not Ekle</button>
+                    <button class="tab-btn icon-tab" data-target="titleSection" id="tabSuperTitle" title="Üst Başlık Ekle">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                </div>
+                <button class="close-modal-btn" id="closeModalBtn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="tab-content active" id="titleSection">
+                <h3 class="modal-form-title" id="titleFormHeader">Yeni Başlık Ekle</h3>
+                <div class="form-group">
+                    <label class="form-label">Başlık Adı <span class="required">*</span></label>
+                    <input type="text" class="form-input" id="inputTitleName" placeholder="Örn: Navbar Tasarımı">
+                </div>
+                <button class="save-btn" id="saveTitleBtn">Kaydet</button>
+            </div>
+
+            <div class="tab-content" id="noteSection">
+                <h3 class="modal-form-title">Yeni Not Ekle</h3>
+                <div class="form-group">
+                    <label class="form-label">Eklenecek Başlık Seçin <span class="required">*</span></label>
+                    <select class="form-select" id="inputNoteCategory">
+                        <option value="" disabled selected>Bir başlık seçin...</option>
+                        <option value="1">Örnek Başlık 1</option>
+                        <option value="2">Örnek Başlık 2</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Not Açıklaması <span class="required">*</span></label>
+                    <textarea class="form-textarea" id="inputNoteDesc" placeholder="Notunuzun detaylarını buraya yazın..."></textarea>
+                </div>
+                <button class="save-btn" id="saveNoteBtn">Kaydet</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Modal Elementleri
+        const addBtn = document.getElementById('addBtn');
+        const addModal = document.getElementById('addModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        
+        // Sekme Elementleri
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const titleFormHeader = document.getElementById('titleFormHeader');
+
+        // Modal Açma / Kapama
+        addBtn.addEventListener('click', () => {
+            addModal.classList.add('active');
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            addModal.classList.remove('active');
+        });
+
+        // Arka plana tıklayınca kapatma
+        addModal.addEventListener('click', (e) => {
+            if (e.target === addModal) {
+                addModal.classList.remove('active');
+            }
+        });
+
+        // Sekme Değiştirme Mantığı
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Tüm sekmelerden active sınıfını kaldır
+                tabBtns.forEach(b => b.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+
+                // Tıklanana active ekle
+                btn.classList.add('active');
+                
+                // Hedef içeriği göster
+                const targetId = btn.getAttribute('data-target');
+                document.getElementById(targetId).classList.add('active');
+
+                // Eğer "Başlık Ekle" veya "+" (Üst Başlık) tuşuna basıldıysa başlığı dinamik değiştir
+                if (btn.id === 'tabTitle') {
+                    titleFormHeader.innerText = 'Yeni Başlık Ekle';
+                    document.getElementById('inputTitleName').placeholder = 'Örn: Navbar Tasarımı';
+                } else if (btn.id === 'tabSuperTitle') {
+                    titleFormHeader.innerText = 'Yeni Üst Başlık Ekle';
+                    document.getElementById('inputTitleName').placeholder = 'Örn: Web Sitesi Projesi';
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>
